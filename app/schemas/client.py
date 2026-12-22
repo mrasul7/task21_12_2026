@@ -9,6 +9,7 @@ class ClientCreate(BaseModel):
 
 
 class ClientResponse(BaseModel):
+	id: int
 	name: str
 	phone: str
 	model_config = {'from_attributes': True}

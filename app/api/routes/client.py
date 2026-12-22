@@ -38,7 +38,7 @@ def get_client_by_id(id: int, db: Session = Depends(get_session)) -> ClientWithP
             description="Эндпоинт POST для добавления тарифа клиенту")
 def buy_plan_by_client(id: int, payload: MembershipCreate, db: Session = Depends(get_session)) -> dict[str, str]:
 	plan = add_plan_for_client_to_db(id, payload.plan_id, db)
-	return {"message": f"Клиент успешно приобрел тариф с названием {plan.name}"}
+	return {"message": f"Клиент успешно приобрел тариф \"{plan.name}\""}
 
 
 @router.post("/{id}/visits", status_code=status.HTTP_201_CREATED,
