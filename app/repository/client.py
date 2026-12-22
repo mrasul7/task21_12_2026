@@ -1,14 +1,14 @@
-from sqlalchemy.engine.row import Row
-from sqlalchemy.orm import Session
-from sqlalchemy import select
-from fastapi import HTTPException, status
-from app.db.models import Client, Plan, Visit
-from app.schemas.client import ClientResponse, ClientWithPlan, ClientCreate
-from app.schemas.plan import PlanResponse
-from app.utils import validate_phone, is_subscription_active
-from datetime import datetime, timedelta, timezone
-
 import logging
+
+from datetime import datetime, timedelta, timezone
+from fastapi import HTTPException, status
+from sqlalchemy import select, Row
+from sqlalchemy.orm import Session
+
+from app.db.models import Client, Plan, Visit
+from app.schemas.client import ClientCreate
+from app.utils import validate_phone, is_subscription_active
+
 
 logger = logging.getLogger(__name__)
 

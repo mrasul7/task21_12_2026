@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta, timezone
+
 from app.db.models import Visit
 from tests.utils import _active_regular_client
 
-# обязательный тест: занятия закончились, следующее занятие -> 400
+
 def test_mark_visit_decreases_until_zero_then_400(client_api, db_session, create_plan, create_client):
     plan = create_plan(classes_count=2, is_unlimited=False, days=30)
     client = create_client(
@@ -24,7 +25,7 @@ def test_mark_visit_decreases_until_zero_then_400(client_api, db_session, create
     r3 = client_api.post(f"/clients/{client.id}/visits")
     assert r3.status_code == 400
 
-# обязательный тест: у безлимита занятия не списываются. было 1111, стало 1111
+
 def test_mark_visit_unlimited_does_not_decrease(client_api, db_session, create_plan, create_client):
     plan = create_plan(name="Безлимит", classes_count=1111, is_unlimited=True, days=30)
     client = create_client(

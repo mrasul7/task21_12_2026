@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
+
 from app.db.models import Plan
+
 
 def create_start_plans(db: Session) -> None:
 	one_time_plan = Plan(

@@ -1,4 +1,3 @@
-#обязательный тест: повторная регистрация с тем же телефоном -> 409
 def test_create_client_duplicate_phone(client_api, create_client):
     create_client(phone="89881231212")
     response = client_api.post(

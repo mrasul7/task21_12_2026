@@ -1,8 +1,11 @@
-from collections.abc import Sequence
-from sqlalchemy.orm import Session 
-from sqlalchemy import select, desc
-from app.db.models import Visit
 import logging
+
+from collections.abc import Sequence
+from sqlalchemy import select, desc
+from sqlalchemy.orm import Session 
+
+from app.db.models import Visit
+
 
 logger = logging.getLogger(__name__)
 

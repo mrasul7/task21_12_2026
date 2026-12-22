@@ -1,7 +1,7 @@
-from app.db.models import Client
-from sqlalchemy.orm import Session
-from app.db.models import Plan
 from datetime import datetime, timezone
+
+from app.db.models import Client
+from app.db.models import Plan
 from app.schemas.client import ClientWithPlan
 from app.schemas.plan import PlanResponse
 

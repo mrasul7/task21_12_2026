@@ -1,7 +1,7 @@
-from venv import create
-
+from collections.abc import Generator
+from typing import Any
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, Session
 
 DATABASE_URL = "sqlite:///./sql_app.db"
 
@@ -17,7 +17,7 @@ session_maker = sessionmaker(
 	expire_on_commit=False,
 )
 
-def get_session():
+def get_session() -> Generator[Session, Any, None]:
 	with session_maker() as session:
 		try:
 			yield session

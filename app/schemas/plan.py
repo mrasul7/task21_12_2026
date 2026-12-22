@@ -1,5 +1,6 @@
-from pydantic import BaseModel
 from datetime import datetime
+from pydantic import BaseModel
+
 
 class PlanResponse(BaseModel):
 	name: str
@@ -14,7 +15,7 @@ class PlanList(BaseModel):
 	name: str
 	classes_count: int | None = None
 	is_unlimited: bool | None = None
-	
+
 
 class MembershipCreate(BaseModel):
     plan_id: int

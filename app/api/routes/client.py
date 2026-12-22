@@ -1,10 +1,17 @@
 from collections.abc import Sequence
 from fastapi import APIRouter, Depends, status, Query
-from app.db.models import Client, Visit
-from app.repository.client import add_plan_for_client_to_db, add_visit_to_db, get_client_from_db_by_id, add_client_to_db, get_client_from_db_by_phone
-from app.repository.visit import get_visits_from_db
 from sqlalchemy.orm import Session
+
 from app.db.database import get_session
+from app.db.models import Client, Visit
+from app.repository.client import (
+	add_plan_for_client_to_db, 
+	add_visit_to_db, 
+	get_client_from_db_by_id, 
+	add_client_to_db, 
+	get_client_from_db_by_phone
+)
+from app.repository.visit import get_visits_from_db
 from app.schemas.client import ClientResponse, ClientWithPlan, ClientCreate
 from app.schemas.plan import MembershipCreate
 from app.schemas.visit import VisitResponse

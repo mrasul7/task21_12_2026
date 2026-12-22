@@ -1,10 +1,12 @@
 from pydantic import BaseModel
+
 from app.schemas.plan import PlanResponse
 
 
 class ClientCreate(BaseModel):
 	name: str
 	phone: str
+
 
 class ClientResponse(BaseModel):
 	name: str
