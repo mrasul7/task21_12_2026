@@ -8,8 +8,13 @@ class PlanResponse(BaseModel):
 	plan_expires_at: datetime | None = None
 	is_unlimited: bool | None = None
 
+
 class PlanList(BaseModel):
 	id: int
 	name: str
 	classes_count: int | None = None
 	is_unlimited: bool | None = None
+	
+
+class MembershipCreate(BaseModel):
+    plan_id: int

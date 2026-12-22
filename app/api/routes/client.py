@@ -6,7 +6,7 @@ from app.repository.visit import get_visits_from_db
 from sqlalchemy.orm import Session
 from app.db.database import get_session
 from app.schemas.client import ClientResponse, ClientWithPlan, ClientCreate
-from app.schemas.membership import MembershipCreate
+from app.schemas.plan import MembershipCreate
 from app.schemas.visit import VisitResponse
 from app.utils import build_client_with_plan
 
