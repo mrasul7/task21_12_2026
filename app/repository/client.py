@@ -1,6 +1,6 @@
 from sqlalchemy.engine.row import Row
 from sqlalchemy.orm import Session
-from sqlalchemy import select, update, desc
+from sqlalchemy import select
 from fastapi import HTTPException, status
 from app.db.models import Client, Plan, Visit
 from app.schemas.client import ClientResponse, ClientWithPlan, ClientCreate
@@ -15,12 +15,14 @@ logger = logging.getLogger(__name__)
 
 def add_client_to_db(client: ClientCreate, db: Session) -> Client:
 	logger.info("Добавление нового клиента")
+
 	if not validate_phone(client.phone):
 		logger.warning("Указан неверный номер при добавлении нового клиента")
 		raise HTTPException(
 			status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
 			detail="Указан неверный номер. Допустимый номер: 89881234567"
 		)
+	
 	client_is_exist = db.execute(select(Client).where(Client.phone == client.phone))
 	if client_is_exist.scalar_one_or_none():
 		logger.warning("Клиент с данным номером уже существует")
@@ -28,6 +30,7 @@ def add_client_to_db(client: ClientCreate, db: Session) -> Client:
 			status_code=status.HTTP_409_CONFLICT,
 			detail="Клиент с таким номером уже существует"
 		)
+	
 	db_client = Client(
 		name=client.name,
 		phone=client.phone
@@ -35,6 +38,7 @@ def add_client_to_db(client: ClientCreate, db: Session) -> Client:
 	db.add(db_client)
 	db.commit()
 	db.refresh(db_client)
+
 	logger.info("Новый клиент успешно добавлен")
 	return db_client
 
@@ -53,32 +57,39 @@ def get_client_from_db_by_id(id: int, db: Session) -> Row[Client, Plan]:
 			status_code=status.HTTP_404_NOT_FOUND,
 			detail="Клиент не найден"
 		)
+	
 	logger.info("Клиент с id=%s успешно найден", id)
 	return row
 
 
 def add_plan_for_client_to_db(client_id: int, plan_id: int, db: Session) -> Plan:
+	logger.info("Добавление клиенту с id=%s тариф с id=%s", client_id, plan_id)
 	client_exist = db.execute(select(Client).where(Client.id == client_id))
-	plan_exist = db.execute(select(Plan).where(Plan.id == plan_id))
-
 	client = client_exist.scalar_one_or_none()
-	plan = plan_exist.scalar_one_or_none()
+
 	if client is None:
+		logger.warning("Клиент с id=%s не найден", client_id)
 		raise HTTPException(
 			status_code=status.HTTP_404_NOT_FOUND,
 			detail="Клиент не найден"
 		)
+	
+	if is_subscription_active(client):
+		logger.warning("У клиента с id=%s уже есть активный тариф с id=%s", client_id, client.plan_id)
+		raise HTTPException(
+			status_code=status.HTTP_409_CONFLICT,
+			detail="У клиента уже есть активный абонемент"
+		)
+
+	plan_exist = db.execute(select(Plan).where(Plan.id == plan_id))
+	plan = plan_exist.scalar_one_or_none()
 	if plan is None:
+		logger.warning("Тариф с id=%s не найден", plan_id)
 		raise HTTPException(
 			status_code=status.HTTP_404_NOT_FOUND,
 			detail="Тариф не найден"
 		)
 
-	if is_subscription_active(client):
-		raise HTTPException(
-			status_code=status.HTTP_409_CONFLICT,
-			detail="У клиента уже есть активный абонемент"
-		)
 
 	now = datetime.now(timezone.utc)
 
@@ -90,19 +101,24 @@ def add_plan_for_client_to_db(client_id: int, plan_id: int, db: Session) -> Plan
 
 	db.commit()
 	db.refresh(plan)
+	logger.info("Для клиента с id=%s успешно добавлен тариф с id=%s", client_id, plan_id)
 	return plan
 
 
 def add_visit_to_db(client_id: int, db: Session) -> Client:
+	logger.info("Запись посещения клиента с id=%s", client_id)
 	client_exist = db.execute(select(Client).where(Client.id == client_id))
 	client = client_exist.scalar_one_or_none()
+
 	if client is None:
+		logger.warning("Клиент с id=%s не найден", client_id)
 		raise HTTPException(
 			status_code=status.HTTP_404_NOT_FOUND,
 			detail="Клиент не найден"
 		)
 
 	if not(is_subscription_active(client)):
+		logger.warning("У клиента с id=%s не имеется активного абонемента", client_id)
 		raise HTTPException(
 			status_code=status.HTTP_400_BAD_REQUEST,
 			detail="Нет активного абонемента"
@@ -120,6 +136,8 @@ def add_visit_to_db(client_id: int, db: Session) -> Client:
 	db.commit()
 	db.refresh(client)
 
+	logger.info("Посещение для клиента с id=%s успешно записано. Осталось %s посещений", 
+	            client_id, client.remaining_classes)
 	return client
 
 
