@@ -141,3 +141,16 @@ def add_visit_to_db(client_id: int, db: Session) -> Client:
 	return client
 
 
+def get_client_from_db_by_phone(phone: str, db: Session) -> Client:
+	logger.info("Поиск клиента с телефоном: %s", phone)
+	result = db.execute(select(Client).where(Client.phone == phone))
+	client = result.scalar_one_or_none()
+	if client is None:
+		logger.warning("Клиент с телефоном %s не найден", phone)
+		raise HTTPException(
+			status_code=status.HTTP_404_NOT_FOUND,
+			detail="Пользователь с данным телефоном не найден"
+		)
+	logger.info("Клиент с телефоном %s успешно найден", phone)
+	return client
+
